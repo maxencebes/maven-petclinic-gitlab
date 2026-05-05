@@ -1,0 +1,45 @@
+stages:
+  - scan_dependencies
+  - build
+  - scan
+
+include:
+  - remote: "https://releases.jfrog.io/artifactory/jfrog-cli/gitlab/v2/.setup-jfrog-unix.yml"
+
+jfrog-maven-audit:
+  stage: scan_dependencies
+  image: maven:3.9.6-eclipse-temurin-17
+  variables:
+    JFROG_CLI_RELEASES_REPO: "setup-jfrog-gitlab-ci-server-${CI_JOB_ID}/maxence-cli-releases"
+  script:
+    - apt-get update -y && apt-get install -y unzip
+    - !reference [.setup_jfrog, script]
+
+    - jf c s
+
+    # Configure JFrog Artifactory repositories
+    - jf mvn-config --repo-resolve-releases $ARTIFACTORY_VIRTUAL_RELEASE_REPO --repo-resolve-snapshots $ARTIFACTORY_VIRTUAL_SNAPSHOT_REPO --repo-deploy-releases $ARTIFACTORY_VIRTUAL_RELEASE_REPO --repo-deploy-snapshots $ARTIFACTORY_VIRTUAL_SNAPSHOT_REPO
+
+    # Audit Maven project
+    #- jf audit --mvn  --licenses --sca --fail fasle --watches "maven_example"
+    #- jf audit --mvn --sca --fail false
+
+  after_script:
+    # Cleanup
+    - !reference [.cleanup_jfrog, script]
+
+
+jfrog-maven-build-release:
+  image: maven:3.9.6-eclipse-temurin-17
+  stage: build
+  variables:
+    ARTIFACTORY_USER: $JF_USER
+    ARTIFACTORY_TOKEN: $JF_ACCESS_TOKEN
+  script:
+    - echo "$JF_ACCESS_TOKEN"
+
+
+    - mvn versions:set -DremoveSnapshot -e
+
+    # Build Maven project and publish artifacts to JFrog Artifactory
+    - mvn package deploy --settings settings.xml

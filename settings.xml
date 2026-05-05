@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xsi:schemaLocation="https://maven.apache.org/SETTINGS/1.2.0 https://maven.apache.org/xsd/settings-1.2.0.xsd"
+          xmlns="https://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance">
+
+	<servers>
+		<server>
+			<id>maxence-maven-release</id>
+			<username>${env.ARTIFACTORY_USER}</username>
+			<password>${env.ARTIFACTORY_TOKEN}</password>
+		</server>
+		<server>
+			<id>maxence-maven-snapshot</id>
+			<username>${env.ARTIFACTORY_USER}</username>
+			<password>${env.ARTIFACTORY_TOKEN}</password>
+		</server>
+	</servers>
+
+	<mirrors>
+		<mirror>
+			<id>maxence-maven-release</id>
+			<name>maxence-maven-release</name>
+			<mirrorOf>*</mirrorOf>
+			<url>https://psazuse.jfrog.io/artifactory/maxence-maven-release</url>
+		</mirror>
+	</mirrors>
+
+	<profiles>
+		<profile>
+			<id>artifactory</id>
+			<repositories>
+				<repository>
+					<id>maxence-maven-release</id>
+					<name>maxence-maven-release</name>
+					<url>https://psazuse.jfrog.io/artifactory/maxence-maven-release</url>
+					<snapshots>
+						<enabled>false</enabled>
+					</snapshots>
+				</repository>
+				<repository>
+					<id>maxence-maven-snapshot</id>
+					<name>maxence-maven-snapshot</name>
+					<url>https://psazuse.jfrog.io/artifactory/maxence-maven-snapshot</url>
+					<snapshots>
+						<enabled>true</enabled>
+					</snapshots>
+				</repository>
+			</repositories>
+			<pluginRepositories>
+				<pluginRepository>
+					<id>maxence-maven-release</id>
+					<name>maxence-maven-release</name>
+					<url>https://psazuse.jfrog.io/artifactory/maxence-maven-release</url>
+					<snapshots>
+						<enabled>false</enabled>
+					</snapshots>
+				</pluginRepository>
+				<pluginRepository>
+					<id>maxence-maven-snapshot</id>
+					<name>maxence-maven-snapshot</name>
+					<url>https://psazuse.jfrog.io/artifactory/maxence-maven-snapshot</url>
+					<snapshots>
+						<enabled>true</enabled>
+					</snapshots>
+				</pluginRepository>
+			</pluginRepositories>
+		</profile>
+	</profiles>
+
+	<activeProfiles>
+		<activeProfile>artifactory</activeProfile>
+	</activeProfiles>
+
+</settings>
