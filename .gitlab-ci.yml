@@ -22,7 +22,7 @@ jfrog-maven-audit:
 
     # Audit Maven project
     #- jf audit --mvn  --licenses --sca --fail fasle --watches "maven_example"
-    #- jf audit --mvn --sca --fail false
+    - jf audit --mvn --sca --fail false
 
   after_script:
     # Cleanup
@@ -33,13 +33,35 @@ jfrog-maven-build-release:
   image: maven:3.9.6-eclipse-temurin-17
   stage: build
   variables:
-    ARTIFACTORY_USER: $JF_USER
-    ARTIFACTORY_TOKEN: $JF_ACCESS_TOKEN
+    JFROG_CLI_BUILD_NAME: $CI_PROJECT_NAME.$CI_BUILD_REF_NAME
+    JFROG_CLI_BUILD_NUMBER: $CI_PIPELINE_IID
+    JFROG_CLI_BUILD_URL: $CI_JOB_URL
+    JFROG_CLI_TEMP_DIR: $CI_PROJECT_DIR/build-info
+    JFROG_CLI_BUILD_PROJECT: $PROJECT_KEY
   script:
     - echo "$JF_ACCESS_TOKEN"
 
+    - !reference [.setup_jfrog, script]
 
-    - mvn versions:set -DremoveSnapshot -e
+    # Configure JFrog Artifactory repositories
+    - jf mvn-config --repo-resolve-releases $ARTIFACTORY_VIRTUAL_RELEASE_REPO --repo-resolve-snapshots $ARTIFACTORY_VIRTUAL_SNAPSHOT_REPO --repo-deploy-releases $ARTIFACTORY_VIRTUAL_RELEASE_REPO --repo-deploy-snapshots $ARTIFACTORY_VIRTUAL_SNAPSHOT_REPO
+
+    - jf mvn versions:set -DremoveSnapshot
 
     # Build Maven project and publish artifacts to JFrog Artifactory
-    - mvn package deploy --settings settings.xml
+    - jf mvn package deploy
+
+    # Add project dependencies to the build info
+    - jf rt build-add-dependencies $JFROG_CLI_BUILD_NAME $JFROG_CLI_BUILD_NUMBER "**/*.jar"
+
+    # Add enviroment variables to build-info
+    - jf rt build-collect-env $JFROG_CLI_BUILD_NAME $JFROG_CLI_BUILD_NUMBER
+
+    # Add information from git to build-info
+    - jf rt build-add-git $JFROG_CLI_BUILD_NAME $JFROG_CLI_BUILD_NUMBER
+
+    # Publish build-info to JFrog Artifactory
+    - jf rt build-publish $JFROG_CLI_BUILD_NAME $JFROG_CLI_BUILD_NUMBER
+
+  after_script:
+    - !reference [.cleanup_jfrog, script]

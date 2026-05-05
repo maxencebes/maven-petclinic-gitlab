@@ -10,7 +10,7 @@
 
   <groupId>org.springframework.samples</groupId>
   <artifactId>spring-petclinic</artifactId>
-  <version>4.0.5-SNAPSHOT</version>
+  <version>4.0.4-SNAPSHOT</version>
 
   <name>petclinic</name>
 
@@ -36,17 +36,6 @@
     <nohttp-checkstyle.version>0.0.11</nohttp-checkstyle.version>
     <spring-format.version>0.0.47</spring-format.version>
   </properties>
-
-  <distributionManagement>
-    <repository>
-      <id>maxence-maven-release</id>
-      <url>https://psazuse.jfrog.io/artifactory/maxence-maven-release</url>
-    </repository>
-    <snapshotRepository>
-      <id>maxence-maven-snapshot</id>
-      <url>https://psazuse.jfrog.io/artifactory/maxence-maven-snapshot</url>
-    </snapshotRepository>
-  </distributionManagement>
 
   <dependencies>
     <!-- Spring and Spring Boot dependencies -->
